@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication - Middle Earth Secrets</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        .auth-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        .btn-google {
+            background-color: #ffffff;
+            color: #757575;
+            border: 1px solid #ddd;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+        .btn-google:hover {
+            background-color: #f8f9fa;
+            border-color: #c6c6c6;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container py-5">
+        <div class="text-center mb-4">
+            <img src="/images/StarLion.png" alt="StarLion" style="max-height: 120px;" class="mb-3" />
+            <h1 class="display-5 fw-bold">Authentication & Secrets Portal</h1>
+            <p class="text-muted">Passport.js Local, Cookies, Sessions & Google OAuth 2.0</p>
+        </div>
+
+        <% if (locals.error && error.length > 0) { %>
+            <div class="alert alert-danger text-center alert-dismissible fade show" role="alert">
+                <%= error %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% } %>
+
+        <div class="row justify-content-center">
+            <!-- Columna Login -->
+            <div class="col-md-5">
+                <div class="auth-card">
+                    <h3 class="card-title text-center mb-4"><i class="fa-solid fa-right-to-bracket me-2"></i>Iniciar Sesión</h3>
+                    <form action="/login" method="POST">
+                        <div class="mb-3">
+                            <label for="login-username" class="form-label">Usuario</label>
+                            <input type="text" class="form-control" name="username" id="login-username" required placeholder="Ingresa tu usuario" />
+                        </div>
+                        <div class="mb-3">
+                            <label for="login-password" class="form-label">Contraseña</label>
+                            <input type="password" class="form-control" name="password" id="login-password" required placeholder="••••••••" />
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 mb-3">Entrar</button>
+                    </form>
+
+                    <hr />
+
+                    <div class="text-center">
+                        <p class="text-muted mb-2">O ingresa con tu cuenta:</p>
+                        <a href="/auth/google" class="btn btn-google w-100 py-2">
+                            <svg width="18" height="18" viewBox="0 0 48 48">
+                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                            </svg>
+                            Continuar con Google
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Registro -->
+            <div class="col-md-5">
+                <div class="auth-card">
+                    <h3 class="card-title text-center mb-4"><i class="fa-solid fa-user-plus me-2"></i>Registrarse</h3>
+                    <form action="/register" method="POST">
+                        <div class="mb-3">
+                            <label for="reg-username" class="form-label">Usuario</label>
+                            <input type="text" class="form-control" name="username" id="reg-username" required placeholder="Elige un nombre de usuario" />
+                        </div>
+                        <div class="mb-3">
+                            <label for="reg-email" class="form-label">Correo Electrónico</label>
+                            <input type="email" class="form-control" name="email" id="reg-email" required placeholder="tu@correo.com" />
+                        </div>
+                        <div class="mb-3">
+                            <label for="reg-password" class="form-label">Contraseña</label>
+                            <input type="password" class="form-control" name="password" id="reg-password" required placeholder="••••••••" />
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 py-2">Crear Cuenta</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-3">
+            <small class="text-muted">Cookies activas: <%= locals.cookieInfo || "Ninguna cookie de sesión detectada" %></small>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star Wars Fandom - Basic React</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- React & Babel CDNs -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Datos de películas de Star Wars -->
+    <script src="data/data.js" type="module"></script>
+    <script src="data/data.js"></script>
+
+    <style>
+        body {
+            background-color: #0b0e14;
+            color: #e0e6ed;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        .header-title {
+            color: #ffe81f;
+            text-shadow: 0 0 10px rgba(255, 232, 31, 0.4);
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .movie-card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Hover según afiliación (Bueno = Azul, Malo = Rojo) */
+        .movie-card.affiliation-good:hover {
+            border-color: #0d6efd;
+            box-shadow: 0 0 20px rgba(13, 110, 253, 0.5);
+        }
+
+        .movie-card.affiliation-evil:hover {
+            border-color: #dc3545;
+            box-shadow: 0 0 20px rgba(220, 53, 69, 0.5);
+        }
+
+        .card-img-container {
+            position: relative;
+            width: 100%;
+            height: 380px;
+            overflow: hidden;
+            background-color: #0d1117;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .card-img-container.bg-good {
+            background: radial-gradient(circle, rgba(13, 110, 253, 0.25) 0%, rgba(13, 17, 23, 0.95) 80%);
+        }
+
+        .card-img-container.bg-evil {
+            background: radial-gradient(circle, rgba(220, 53, 69, 0.25) 0%, rgba(13, 17, 23, 0.95) 80%);
+        }
+
+        .card-img-top {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.25s ease, transform 0.3s ease;
+        }
+
+        .logo-hover-img {
+            max-width: 65%;
+            max-height: 65%;
+            object-fit: contain;
+            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.3));
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .card-body {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            padding: 1.25rem;
+        }
+
+        .card-title {
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .card-subtitle {
+            color: #8b949e !important;
+            font-size: 0.95rem;
+        }
+
+        .btn-reaction {
+            background: transparent;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            padding: 0.3rem 0.65rem;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-reaction:hover {
+            background: #21262d;
+            color: #ffffff;
+        }
+
+        .btn-reaction.liked {
+            color: #2ea043;
+            border-color: #2ea043;
+            background: rgba(46, 160, 67, 0.15);
+        }
+
+        .btn-reaction.disliked {
+            color: #f85149;
+            border-color: #f85149;
+            background: rgba(248, 81, 73, 0.15);
+        }
+
+        .btn-more {
+            color: #58a6ff;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-more:hover {
+            color: #79c0ff;
+            text-decoration: underline;
+        }
+
+        /* Sección de Detalle del Personaje */
+        .character-detail-section {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-top: 3rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            scroll-margin-top: 30px;
+        }
+
+        .character-img {
+            max-width: 100%;
+            height: auto;
+            max-height: 420px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid #30363d;
+        }
+
+        .affiliation-badge {
+            font-size: 0.9rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-good {
+            background-color: rgba(13, 110, 253, 0.2);
+            color: #58a6ff;
+            border: 1px solid #0d6efd;
+        }
+
+        .badge-evil {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: #ff7b72;
+            border: 1px solid #dc3545;
+        }
+
+        .comment-item {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Mapeo de afiliaciones: determina si es buena o mala y su respectivo logo
+        const affiliationConfig = {
+            "Jedi": {
+                type: "good",
+                logo: "images/jedi.png",
+                colorClass: "affiliation-good",
+                bgClass: "bg-good",
+                badgeClass: "badge-good"
+            },
+            "Rebellion": {
+                type: "good",
+                logo: "images/rebel.png",
+                colorClass: "affiliation-good",
+                bgClass: "bg-good",
+                badgeClass: "badge-good"
+            },
+            "Sith": {
+                type: "evil",
+                logo: "images/sith.png",
+                colorClass: "affiliation-evil",
+                bgClass: "bg-evil",
+                badgeClass: "badge-evil"
+            },
+            "Empire": {
+                type: "evil",
+                logo: "images/empire.png",
+                colorClass: "affiliation-evil",
+                bgClass: "bg-evil",
+                badgeClass: "badge-evil"
+            }
+        };
+
+        // Comentarios iniciales en memoria
+        const initialComments = {
+            "1": [{ name: "Darth Maul", text: "Excellent movie, it cracked me in half!" }],
+            "2": [{ name: "Count Dooku", text: "Twice the pride, double the fall." }],
+            "3": [{ name: "Mace Windu", text: "You are on this Council, but we do not grant you the rank of Master." }],
+            "4": [{ name: "Han Solo", text: "Great shot, kid, that was one in a million!" }],
+            "5": [{ name: "Yoda", text: "Do or do not. There is no try." }],
+            "6": [{ name: "Emperor Palpatine", text: "Now, young Skywalker, you will die." }]
+        };
+
+        // Componente Card de Película
+        function MovieCard({ movie, onSelect, isSelected, likes, dislikes, onLike, onDislike }) {
+            const [isHovered, setIsHovered] = useState(false);
+            const affiliation = movie.best_character?.affiliation || "Jedi";
+            const config = affiliationConfig[affiliation] || affiliationConfig["Jedi"];
+
+            // Manejo de la ruta de imagen del personaje por si termina en .png y el archivo real es .jpg
+            const characterImg = movie.best_character?.image === "Obi-wan_Kenobi.png"
+                ? "Obi-wan_Kenobi.jpg"
+                : movie.best_character?.image;
+
+            return (
+                <div className="col-12 col-sm-6 col-lg-4 mb-4">
+                    <div 
+                        className={`movie-card ${isHovered ? config.colorClass : ""}`}
+                        onMouseEnter={() => setIsHovered(true)}
+                        onMouseLeave={() => setIsHovered(false)}
+                    >
+                        {/* Contenedor de la Imagen: cambia en hover al logo de su afiliación */}
+                        <div className={`card-img-container ${isHovered ? config.bgClass : ""}`}>
+                            {isHovered ? (
+                                <img
+                                    src={config.logo}
+                                    alt={`${affiliation} logo`}
+                                    className="logo-hover-img"
+                                />
+                            ) : (
+                                <img
+                                    src={`images/${movie.poster}`}
+                                    alt={movie.title}
+                                    className="card-img-top"
+                                />
+                            )}
+                        </div>
+
+                        {/* Contenido de la Tarjeta */}
+                        <div className="card-body">
+                            <h5 className="card-title">{movie.title}</h5>
+                            <h6 className="card-subtitle mb-3">{movie.year}</h6>
+
+                            <div className="d-flex justify-content-between align-items-center mt-auto pt-2 border-top border-secondary border-opacity-25">
+                                <button
+                                    onClick={() => onSelect(movie)}
+                                    className="btn-more border-0 bg-transparent p-0"
+                                    title="Ver detalles del personaje principal"
+                                >
+                                    {isSelected ? "Ocultar..." : "More..."} 
+                                    <i className={`fa-solid ${isSelected ? "fa-chevron-up" : "fa-chevron-down"} ms-1`}></i>
+                                </button>
+
+                                <div className="d-flex gap-2">
+                                    <button
+                                        type="button"
+                                        className="btn-reaction"
+                                        onClick={() => onLike(movie.episode)}
+                                        title="Me gusta"
+                                    >
+                                        <i className="fa-regular fa-thumbs-up"></i>
+                                        <span>{likes || 0}</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="btn-reaction"
+                                        onClick={() => onDislike(movie.episode)}
+                                        title="No me gusta"
+                                    >
+                                        <i className="fa-regular fa-thumbs-down"></i>
+                                        <span>{dislikes || 0}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Componente de Detalle del Personaje y Comentarios
+        function CharacterDetail({ movie, comments, onAddComment, onClose }) {
+            const [name, setName] = useState("");
+            const [comment, setComment] = useState("");
+            const character = movie.best_character;
+            const affiliation = character?.affiliation || "Jedi";
+            const config = affiliationConfig[affiliation] || affiliationConfig["Jedi"];
+
+            const charImg = character?.image === "Obi-wan_Kenobi.png"
+                ? "Obi-wan_Kenobi.jpg"
+                : character?.image;
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (!name.trim() || !comment.trim()) return;
+                onAddComment(movie.episode, { name: name.trim(), text: comment.trim() });
+                setName("");
+                setComment("");
+            };
+
+            return (
+                <div className="character-detail-section" id="detail-section">
+                    <div className="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-secondary border-opacity-50">
+                        <div>
+                            <span className="text-muted text-uppercase small">Personaje Principal de</span>
+                            <h3 className="text-warning mb-0">{movie.title} ({movie.year})</h3>
+                        </div>
+                        <button onClick={onClose} className="btn btn-outline-secondary btn-sm" title="Cerrar detalle">
+                            <i className="fa-solid fa-xmark me-1"></i> Cerrar
+                        </button>
+                    </div>
+
+                    <div className="row align-items-center mb-5">
+                        <div className="col-lg-5 text-center mb-4 mb-lg-0">
+                            <img
+                                src={`images/${charImg}`}
+                                alt={character?.name}
+                                className="character-img"
+                                onError={(e) => {
+                                    if (e.target.src.endsWith(".png")) {
+                                        e.target.src = e.target.src.replace(".png", ".jpg");
+                                    }
+                                }}
+                            />
+                        </div>
+                        <div className="col-lg-7 px-lg-4">
+                            <div className="d-flex align-items-center gap-3 mb-3">
+                                <h2 className="mb-0 text-white fw-bold">{character?.name}</h2>
+                                <span className={`affiliation-badge ${config.badgeClass}`}>
+                                    {affiliation}
+                                </span>
+                            </div>
+                            <p className="fs-5 text-light opacity-90 lh-base">
+                                {character?.bio}
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Subsección de Comentarios */}
+                    <div className="border-top border-secondary border-opacity-50 pt-4">
+                        <h4 className="text-white mb-3">
+                            <i className="fa-regular fa-comments text-primary me-2"></i>
+                            Comentarios ({comments?.length || 0})
+                        </h4>
+
+                        {/* Listado de comentarios */}
+                        <div className="comments-list mb-4">
+                            {comments && comments.length > 0 ? (
+                                comments.map((c, idx) => (
+                                    <div key={idx} className="comment-item">
+                                        <div className="d-flex justify-content-between align-items-center mb-1">
+                                            <span className="fw-bold text-info"><i className="fa-solid fa-user-astronaut me-1"></i>{c.name}</span>
+                                            <small className="text-muted">En esta sesión</small>
+                                        </div>
+                                        <p className="mb-0 text-light">{c.text}</p>
+                                    </div>
+                                ))
+                            ) : (
+                                <p className="text-muted fst-italic">Sé el primero en comentar sobre este episodio.</p>
+                            )}
+                        </div>
+
+                        {/* Formulario para agregar comentario */}
+                        <div className="card bg-dark border-secondary p-3">
+                            <h5 className="text-light mb-3">Agrega tu comentario</h5>
+                            <form onSubmit={handleSubmit}>
+                                <div className="mb-3">
+                                    <label htmlFor="commentName" className="form-label text-muted small">Tu Nombre</label>
+                                    <input
+                                        type="text"
+                                        id="commentName"
+                                        className="form-control bg-dark text-white border-secondary"
+                                        placeholder="Ej: Luke"
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                                <div className="mb-3">
+                                    <label htmlFor="commentText" className="form-label text-muted small">Comentario</label>
+                                    <textarea
+                                        id="commentText"
+                                        className="form-control bg-dark text-white border-secondary"
+                                        rows="3"
+                                        placeholder="Escribe lo que opinas de la película..."
+                                        value={comment}
+                                        onChange={(e) => setComment(e.target.value)}
+                                        required
+                                    ></textarea>
+                                </div>
+                                <button type="submit" className="btn btn-primary px-4">
+                                    <i className="fa-solid fa-paper-plane me-2"></i>Publicar Comentario
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Componente Principal
+        function App() {
+            const [movies, setMovies] = useState([]);
+            const [selectedMovie, setSelectedMovie] = useState(null);
+            const [likes, setLikes] = useState({ "1": 15, "2": 9, "3": 25, "4": 42, "5": 58, "6": 33 });
+            const [dislikes, setDislikes] = useState({ "1": 3, "2": 5, "3": 2, "4": 1, "5": 2, "6": 1 });
+            const [comments, setComments] = useState(initialComments);
+
+            useEffect(() => {
+                // Cargar datos desde window.sw (inyectado por data.js)
+                if (window.sw && Array.isArray(window.sw)) {
+                    setMovies(window.sw);
+                } else {
+                    // Fallback directo por si data.js no se inyectó a tiempo
+                    import('./data/data.js').then((module) => {
+                        setMovies(module.default || []);
+                    }).catch(err => console.error("Error al cargar data.js:", err));
+                }
+            }, []);
+
+            const handleSelectMovie = (movie) => {
+                if (selectedMovie && selectedMovie.episode === movie.episode) {
+                    setSelectedMovie(null);
+                } else {
+                    setSelectedMovie(movie);
+                    setTimeout(() => {
+                        const detailElem = document.getElementById("detail-section");
+                        if (detailElem) {
+                            detailElem.scrollIntoView({ behavior: "smooth" });
+                        }
+                    }, 50);
+                }
+            };
+
+            const handleLike = (episode) => {
+                setLikes(prev => ({ ...prev, [episode]: (prev[episode] || 0) + 1 }));
+            };
+
+            const handleDislike = (episode) => {
+                setDislikes(prev => ({ ...prev, [episode]: (prev[episode] || 0) + 1 }));
+            };
+
+            const handleAddComment = (episode, newComment) => {
+                setComments(prev => ({
+                    ...prev,
+                    [episode]: [...(prev[episode] || []), newComment]
+                }));
+            };
+
+            return (
+                <div className="container py-5">
+                    <header className="text-center mb-5">
+                        <h1 className="display-4 header-title mb-2">STAR WARS FANDOM</h1>
+                        <p className="lead text-muted">React Showcase • Películas, Afiliaciones y Personajes</p>
+                    </header>
+
+                    {/* Grilla de Películas */}
+                    <div className="row">
+                        {movies.map(movie => (
+                            <MovieCard
+                                key={movie.episode}
+                                movie={movie}
+                                onSelect={handleSelectMovie}
+                                isSelected={selectedMovie?.episode === movie.episode}
+                                likes={likes[movie.episode]}
+                                dislikes={dislikes[movie.episode]}
+                                onLike={handleLike}
+                                onDislike={handleDislike}
+                            />
+                        ))}
+                    </div>
+
+                    {/* Detalle del Personaje y Comentarios (sección que aparece al dar click en 'More...') */}
+                    {selectedMovie && (
+                        <CharacterDetail
+                            movie={selectedMovie}
+                            comments={comments[selectedMovie.episode] || []}
+                            onAddComment={handleAddComment}
+                            onClose={() => setSelectedMovie(null)}
+                        />
+                    )}
+
+                    <footer className="text-center mt-5 pt-4 text-muted border-top border-secondary border-opacity-25">
+                        <small>Proyecto 14-BasicReact • Programación Web</small>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById("root"));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>

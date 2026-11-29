@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formula 1 Grand Prix Database</title>
+    <link rel="stylesheet" href="/css/style.css" />
+</head>
+
+<body>
+    <!-- Top Header -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand-wrapper">
+                <img src="/images/StarLion.png" alt="Star Lion Brewery" class="brand-logo" />
+                <div class="brand-title">
+                    <h1>Formula 1 Database <span class="f1-badge">2023</span></h1>
+                    <p class="brand-subtitle">Express.js &bull; MongoDB &bull; Mongoose &bull; EJS</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <form action="/reset-db" method="POST" onsubmit="return confirm('Reset database from original CSV file?');">
+                    <button type="submit" class="btn btn-secondary btn-sm" title="Re-import drivers and teams from CSV">
+                        Reset DB from CSV
+                    </button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-wrapper">
+        <!-- Driver Registration Form (Requirement 4 & 5) -->
+        <section class="dashboard-card">
+            <h2 class="card-title">
+                Register New Driver
+            </h2>
+
+            <form action="/driver" method="POST" id="driver-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="num">Driver Number (#)</label>
+                        <input type="number" name="num" id="num" class="form-control" placeholder="e.g. 44" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="code">Driver Code</label>
+                        <input type="text" name="code" id="code" class="form-control" placeholder="e.g. HAM" maxlength="3" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="name">First Name</label>
+                        <input type="text" name="name" id="name" class="form-control" placeholder="e.g. Lewis" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lname">Last Name</label>
+                        <input type="text" name="lname" id="lname" class="form-control" placeholder="e.g. Hamilton" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dob">Date of Birth</label>
+                        <input type="date" name="dob" id="dob" class="form-control" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="url">Biography URL</label>
+                        <input type="url" name="url" id="url" class="form-control" placeholder="https://en.wikipedia.org/..." />
+                    </div>
+
+                    <!-- Nationality Select (Populated dynamically from backend countries - Requirement 5) -->
+                    <div class="form-group">
+                        <label for="nation">Nationality</label>
+                        <select name="nation" id="nation" class="form-select" required>
+                            <option value="" disabled selected>-- Select Nationality --</option>
+                            <% countries.forEach(function(country) { %>
+                                <option value="<%= country.code %>"><%= country.label %> (<%= country.code %>)</option>
+                            <% }); %>
+                        </select>
+                    </div>
+
+                    <!-- Team Select (Populated dynamically from Team Schema in DB - Requirement 5) -->
+                    <div class="form-group">
+                        <label for="team">Team</label>
+                        <select name="team" id="team" class="form-select">
+                            <option value="">-- No Team / Free Agent --</option>
+                            <% teams.forEach(function(team) { %>
+                                <option value="<%= team.name %>"><%= team.name %></option>
+                            <% }); %>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        Add Driver
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- View Controls & Counter Bar (Requirement 7) -->
+        <div class="view-control-bar">
+            <div class="view-toggle-group">
+                <button type="button" id="toggle-drivers-btn" class="toggle-option active" onclick="switchView('drivers')">
+                    Drivers <span class="count-pill"><%= drivers.length %></span>
+                </button>
+                <button type="button" id="toggle-teams-btn" class="toggle-option" onclick="switchView('teams')">
+                    Teams <span class="count-pill"><%= teams.length %></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Drivers Section (Default View) -->
+        <section id="drivers-section" class="dashboard-card">
+            <h2 class="card-title">
+                F1 Drivers Roster
+            </h2>
+
+            <% if (drivers.length === 0) { %>
+                <p style="color: var(--text-muted); text-align: center; padding: 30px;">
+                    No drivers found in database. Click "Reset DB from CSV" above to load initial data.
+                </p>
+            <% } else { %>
+                <div class="table-responsive">
+                    <table class="f1-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Code</th>
+                                <th>First Name</th>
+                                <th>Last Name</th>
+                                <th>Date of Birth</th>
+                                <th>Nationality</th>
+                                <th>Team</th>
+                                <th>Biography</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="drivers-table-body">
+                            <% drivers.forEach(function(driver) { 
+                                const formattedDob = driver.dob ? new Date(driver.dob).toISOString().split('T')[0] : '';
+                                const teamName = driver.team ? driver.team.name : '';
+                            %>
+                                <tr id="driver-row-<%= driver._id %>"
+                                    data-id="<%= driver._id %>"
+                                    data-num="<%= driver.num %>"
+                                    data-code="<%= driver.code %>"
+                                    data-forename="<%= driver.forename %>"
+                                    data-surname="<%= driver.surname %>"
+                                    data-dob="<%= formattedDob %>"
+                                    data-nationality="<%= driver.nationality %>"
+                                    data-team="<%= teamName %>"
+                                    data-url="<%= driver.url %>">
+                                    <td>
+                                        <span class="driver-num-badge"><%= driver.num %></span>
+                                    </td>
+                                    <td>
+                                        <span class="driver-code-badge"><%= driver.code %></span>
+                                    </td>
+                                    <td><strong><%= driver.forename %></strong></td>
+                                    <td><strong><%= driver.surname %></strong></td>
+                                    <td><%= formattedDob || '—' %></td>
+                                    <td>
+                                        <span class="nation-badge">
+                                            <%= getCountryLabel(driver.nationality) %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <% if (driver.team && driver.team.name) { %>
+                                            <span class="team-badge">
+                                                <%= driver.team.name %>
+                                            </span>
+                                        <% } else { %>
+                                            <span class="team-badge unassigned">Unassigned</span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (driver.url) { %>
+                                            <a href="<%= driver.url %>" target="_blank" rel="noopener noreferrer" class="link-bio">
+                                                Bio
+                                            </a>
+                                        <% } else { %>
+                                            <span style="color: var(--text-dim);">—</span>
+                                        <% } %>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <div class="action-buttons" style="justify-content: flex-end;">
+                                            <!-- Requirement 6: On the spot inline editing -->
+                                            <button type="button" class="btn btn-secondary btn-sm" onclick="startEditDriver('<%= driver._id %>')" title="Edit row inline">
+                                                Edit
+                                            </button>
+                                            <button type="button" class="btn btn-secondary btn-sm" onclick="fillFormWithDriver('<%= driver._id %>')" title="Fill into top form">
+                                                Fill Form
+                                            </button>
+                                            <button type="button" class="btn btn-danger btn-sm" onclick="deleteDriver('<%= driver._id %>', '<%= driver.forename %> <%= driver.surname %>')" title="Delete driver">
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+        </section>
+
+        <!-- Teams Section (Requirement 7: Toggle view) -->
+        <section id="teams-section" class="dashboard-card" style="display: none;">
+            <h2 class="card-title">
+                Constructors and Teams
+            </h2>
+
+            <% if (teams.length === 0) { %>
+                <p style="color: var(--text-muted); text-align: center; padding: 30px;">
+                    No teams found in database.
+                </p>
+            <% } else { %>
+                <div class="teams-grid">
+                    <% teams.forEach(function(team) { 
+                        // Find drivers for this team
+                        const teamDrivers = drivers.filter(d => d.team && d.team.name.toLowerCase() === team.name.toLowerCase());
+                    %>
+                        <div class="team-card">
+                            <div>
+                                <div class="team-card-header">
+                                    <h3 class="team-name"><%= team.name %></h3>
+                                    <span class="team-id-badge">ID: <%= team.id %></span>
+                                </div>
+                                <div class="team-details">
+                                    <p>
+                                        <strong style="color: var(--text-muted);">Base/Nation:</strong> 
+                                        <span class="nation-badge"><%= getCountryLabel(team.nationality) %></span>
+                                    </p>
+                                    <% if (team.url) { %>
+                                        <p>
+                                            <strong style="color: var(--text-muted);">Wikipedia:</strong> 
+                                            <a href="<%= team.url %>" target="_blank" rel="noopener noreferrer" class="link-bio">
+                                                Overview
+                                            </a>
+                                        </p>
+                                    <% } %>
+                                </div>
+                            </div>
+
+                            <div class="team-roster">
+                                <h4 class="roster-title">Drivers (<%= teamDrivers.length %>)</h4>
+                                <div class="roster-pills">
+                                    <% if (teamDrivers.length === 0) { %>
+                                        <span style="font-size: 0.8rem; color: var(--text-dim);">No active drivers</span>
+                                    <% } else { %>
+                                        <% teamDrivers.forEach(function(d) { %>
+                                            <span class="driver-pill">
+                                                <span class="pill-num">#<%= d.num %></span>
+                                                <%= d.forename %> <%= d.surname %> (<%= d.code %>)
+                                            </span>
+                                        <% }); %>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } %>
+        </section>
+    </main>
+
+    <!-- Floating Feedback Toast -->
+    <div id="toast" class="toast-msg"></div>
+
+    <!-- Inject backend data for client-side inline editing -->
+    <script>
+        window.BACKEND_DATA = {
+            countries: <%- JSON.stringify(countries) %>,
+            teams: <%- JSON.stringify(teams.map(t => ({ id: t.id, name: t.name, nationality: t.nationality }))) %>
+        };
+    </script>
+    <script src="/js/main.js"></script>
+</body>
+
+</html>

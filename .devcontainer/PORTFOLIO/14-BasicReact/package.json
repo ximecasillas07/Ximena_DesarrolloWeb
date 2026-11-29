@@ -1,0 +1,19 @@
+{
+  "name": "14-basicreact",
+  "version": "1.0.0",
+  "description": "Star Wars Fandom Basic React Application",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "react",
+    "star-wars",
+    "bootstrap"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

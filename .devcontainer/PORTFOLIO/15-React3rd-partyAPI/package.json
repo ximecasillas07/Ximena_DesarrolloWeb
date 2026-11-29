@@ -1,0 +1,28 @@
+{
+  "name": "15-react3rd-partyapi",
+  "version": "1.0.0",
+  "description": "Star Wars React with Express, MongoDB persistence and 3rd-party API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "react",
+    "react-router",
+    "react-bootstrap",
+    "express",
+    "mongodb",
+    "swapi",
+    "3rd-party-api"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.7.9",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.9.0"
+  }
+}
